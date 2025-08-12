@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lista de Tarefas Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #4a90e2;
+    --primary-dark: #357ABD;
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #333;
+    --muted: #777;
+    --danger: #e74c3c;
+    --dark-bg: #1e1e1e;
+    --dark-card-bg: #2c2c2c;
+    --dark-text: #f1f1f1;
+    --dark-muted: #bbb;
+  }
+  body.dark {
+    --bg: var(--dark-bg);
+    --card-bg: var(--dark-card-bg);
+    --text: var(--dark-text);
+    --muted: var(--dark-muted);
+  }
+  body, html {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    transition: background-color 0.4s ease;
+    overflow: hidden;
+  }
+  #startScreen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 20px;
+    z-index: 9999;
+  }
+  #startScreen h1 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: 2px;
+    user-select: none;
+    animation: fadeInDown 1s ease forwards;
+  }
+  #startScreen p {
+    font-size: 1.25rem;
+    margin: 0 0 30px;
+    opacity: 0.85;
+    user-select: none;
+    animation: fadeInUp 1s ease forwards;
+    animation-delay: 0.5s;
+  }
+  #startButton {
+    background-color: #fff;
+    color: #764ba2;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 8px 15px rgba(118, 75, 162, 0.3);
+    transition: background-color 0.3s, color 0.3s;
+    user-select: none;
+    animation: fadeInUp 1s ease forwards;
+    animation-delay: 0.7s;
+  }
+  #startButton:hover {
+    background-color: #764ba2;
+    color: #fff;
+    box-shadow: 0 12px 25px rgba(118, 75, 162, 0.6);
+  }
+  @keyframes fadeInDown {
+    from {opacity: 0; transform: translateY(-30px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  @keyframes fadeInUp {
+    from {opacity: 0; transform: translateY(30px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  .container {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+    padding: 30px;
+    width: 100%;
+    max-width: 420px;
+    margin: 50px auto;
+    display: none;
+    animation: fadeIn 0.4s ease-in-out;
+    transition: background-color 0.3s;
+    position: relative;
+    top: 0;
+  }
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(15px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  h1.appTitle {
+    color: var(--text);
+    margin-bottom: 20px;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .theme-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--text);
+  }
+  .level-container {
+    margin-bottom: 20px;
+  }
+  .level {
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: var(--primary);
+    font-weight: 500;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress {
+    height: 100%;
+    background-color: var(--primary);
+    width: 0;
+    transition: width 0.4s ease;
+  }
+  .task-input-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  #newTaskInput {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+  }
+  #addTaskButton {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--primary);
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  #addTaskButton:hover {
+    background-color: var(--primary-dark);
+  }
+  ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  li {
+    background: var(--bg);
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+  }
+  li.fade-out {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  .task {
+    margin-left: 10px;
+    flex-grow: 1;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .checked {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  #congratsModal {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: none; /* garantido oculto no início */
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+  }
+  .modal-content {
+    background: var(--card-bg);
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    text-align: center;
+    color: var(--text);
+    max-width: 320px;
+    animation: modalIn 0.3s ease forwards;
+    position: relative;
+  }
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+  <section id="startScreen">
+    <h1>Bem-vindo(a)!</h1>
+    <p>Organize suas tarefas com estilo e diversão.</p>
+    <button id="startButton">Começar Agora</button>
+  </section>
+
+  <section class="container" id="taskContainer">
+    <h1 class="appTitle">
+      📋 Minha Lista
+      <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+    </h1>
+    <div class="level-container">
+      <div class="level" id="levelDisplay">Nível: 1</div>
+      <div class="progress-bar">
+        <div class="progress" id="progressBar"></div>
+      </div>
+    </div>
+    <div class="task-input-container">
+      <input type="text" id="newTaskInput" placeholder="Digite uma nova tarefa" onkeypress="checkEnter(event)" />
+      <button id="addTaskButton" onclick="addTask()">Adicionar</button>
+    </div>
+    <ul id="tasklist"></ul>
+  </section>
+
+  <div id="congratsModal" >
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeCongrats()">&times;</button>
+      <h2>🎉 Parabéns! 🎉</h2>
+      <p>Você subiu para o nível <span id="modalLevel"></span>!</p>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.4.0/confetti.browser.min.js"></script>
+<script>
+  let level = 1;
+  let xp = 0;
+  const xpToLevelUp = 5;
+
+  const startScreen = document.getElementById('startScreen');
+  const taskContainer = document.getElementById('taskContainer');
+  const startButton = document.getElementById('startButton');
+  const congratsModal = document.getElementById('congratsModal');
+  const modalLevel = document.getElementById('modalLevel');
+
+  startButton.addEventListener('click', () => {
+    startScreen.style.display = 'none';
+    taskContainer.style.display = 'block';
+  });
+
+  if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+
+  function toggleTask(checkbox) {
+    const task = checkbox.nextElementSibling;
+    task.classList.toggle('checked', checkbox.checked);
+
+    if (checkbox.checked) {
+      gainXP();
+      setTimeout(() => celebrate(), 200);
+    } else {
+      loseXP();
+    }
+  }
+
+  function gainXP() {
+    xp++;
+    updateLevel();
+  }
+
+  function loseXP() {
+    xp--;
+    updateLevel();
+  }
+
+  function updateLevel() {
+    if (xp >= xpToLevelUp) {
+      level++;
+      xp = 0;
+      updateProgressBar();
+      showCongrats(level);
+      celebrate();
+    } else if (xp < 0) {
+      if (level > 1) {
+        level--;
+        xp = xpToLevelUp - 1;
+      } else {
+        xp = 0;
+      }
+      updateProgressBar();
+    } else {
+      updateProgressBar();
+    }
+  }
+
+  function updateProgressBar() {
+    const progressBar = document.getElementById('progressBar');
+    const progressPercentage = (xp / xpToLevelUp) * 100;
+    progressBar.style.width = `${progressPercentage}%`;
+    document.getElementById('levelDisplay').textContent = `Nível: ${level}`;
+  }
+
+  function celebrate() {
+    const end = Date.now() + 1000;
+    (function frame() {
+      confetti({
+        particleCount: 5,
+        startVelocity: 20,
+        spread: 360,
+        ticks: 60,
+        origin: { x: Math.random(), y: Math.random() - 0.2 }
+      });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+  }
+
+  function addTask() {
+    const taskInput = document.getElementById('newTaskInput');
+    const taskText = taskInput.value.trim();
+    if (!taskText) {
+      alert('Digite uma tarefa válida.');
+      return;
+    }
+    const taskList = document.getElementById('tasklist');
+    const newTask = document.createElement('li');
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.onclick = function () {
+      toggleTask(this);
+    };
+
+    const taskSpan = document.createElement('span');
+    taskSpan.className = 'task';
+    taskSpan.textContent = taskText;
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.innerHTML = '🗑';
+    deleteBtn.onclick = function () {
+      newTask.classList.add('fade-out');
+      setTimeout(() => newTask.remove(), 300);
+      // XP NÃO diminui ao apagar tarefa
+    };
+
+    newTask.appendChild(checkbox);
+    newTask.appendChild(taskSpan);
+    newTask.appendChild(deleteBtn);
+    taskList.appendChild(newTask);
+
+    taskInput.value = '';
+    sendNotification(taskText);
+  }
+
+  function sendNotification(taskText) {
+    if (Notification.permission === "granted") {
+      new Notification("📌 Lembrete de Tarefa", {
+        body: `Conclua: "${taskText}" até o final do dia!`,
+        icon: 'https://cdn-icons-png.flaticon.com/512/3209/3209265.png'
+      });
+    }
+  }
+
+  function checkEnter(event) {
+    if (event.key === 'Enter') addTask();
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    document.querySelector('.theme-toggle').textContent =
+      document.body.classList.contains('dark') ? '☀️' : '🌙';
+  }
+
+  function showCongrats(level) {
+    modalLevel.textContent = level;
+    congratsModal.style.display = 'flex';
+
+    setTimeout(() => {
+      closeCongrats();
+    }, 3000);
+  }
+  function closeCongrats() {
+    congratsModal.style.display = 'none';
+  }
+</script>
+</body>
+</html>
